@@ -1,0 +1,25 @@
+networks:
+  default:
+    name: bridge
+    external: true
+
+services:
+  alloy-config:
+    container_name: alloy-config
+    image: ${DOCKER_REGISTRY_URL}/${IMAGE_NAME}:${IMAGE_TAG}
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin!@345
+      GF_AUTH_ANONYMOUS_ENABLED: false
+      TZ: Asia/Seoul
+    logging:
+      driver: json-file
+      options:
+        max-size: 50m
+        max-file: 5
+    ports:
+      - 8080:8080
+    restart: unless-stopped
+    network_mode: bridge
+    extra_hosts:
+      - host.docker.internal:host-gateway

@@ -1,0 +1,39 @@
+.alloy-config:
+  variables:
+    BUILD_PATH: ${CI_PROJECT_DIR}/alloy-config
+    DEPLOY_PATH: /data/docker-compose/alloy-config
+    SERVICE_NAME: alloy-config
+
+build(alloy-config):
+  extends: .alloy-config
+  stage: build
+  variables:
+    GIT_DEPTH: 0
+    GIT_SUBMODULE_STRATEGY: recursive
+  before_script: !reference [.templates, common_build_before_script]
+  script: !reference [.templates, common_build_script]
+  after_script: !reference [.templates, common_build_after_script]
+  artifacts: !reference [.templates, common_build_artifacts]
+  when: manual
+
+deploy(alloy-config):
+  extends: .alloy-config
+  stage: deploy-blue
+  variables:
+    HOST_IP: $STD_MON_PROD
+  before_script: !reference [.templates, common_deploy_before_script]
+  script: !reference [.templates, common_deploy_script]
+  after_script: !reference [.templates, common_deploy_after_script]
+  needs: ['build(alloy-config)']
+  dependencies: ['build(alloy-config)']
+
+rollback(alloy-config):
+  extends: .alloy-config
+  stage: rollback
+  variables:
+    HOST_IP: $STD_MON_PROD
+  before_script: !reference [.templates, common_rollback_before_script]
+  script: !reference [.templates, common_rollback_script]
+  after_script: !reference [.templates, common_rollback_after_script]
+  needs: ['deploy(alloy-config)']
+  when: manual
